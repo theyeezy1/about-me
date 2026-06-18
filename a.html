@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Me · Bardia Arezou</title>
+    <!-- Font Awesome for icons (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #eef4fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .card {
+            max-width: 720px;
+            width: 100%;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 12px 28px rgba(0, 20, 30, 0.12);
+            padding: 2rem 2.2rem;
+            transition: 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* top section: avatar + name + title */
+        .top {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #b3c9dd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            font-weight: 500;
+            color: #1f3a4e;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .name-title h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #0b1e2e;
+            letter-spacing: -0.3px;
+        }
+
+        .name-title .role {
+            font-size: 1rem;
+            color: #2c5a74;
+            background: #e5edf5;
+            padding: 0.2rem 1.2rem;
+            border-radius: 40px;
+            display: inline-block;
+            margin-top: 0.2rem;
+        }
+
+        /* bio */
+        .bio {
+            background: #f6faff;
+            padding: 1rem 1.4rem;
+            border-radius: 20px;
+            margin: 0.8rem 0 1.5rem 0;
+            line-height: 1.6;
+            color: #1a3142;
+            border-left: 4px solid #4a7b9e;
+        }
+
+        /* two small info boxes */
+        .info-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.2rem;
+            margin: 1rem 0 1.2rem 0;
+        }
+
+        .info-item {
+            background: #f4f9ff;
+            padding: 0.5rem 1rem 0.5rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #1a3a4e;
+        }
+
+        .info-item i {
+            width: 1.4rem;
+            color: #2a6b8f;
+            text-align: center;
+        }
+
+        .info-item strong {
+            font-weight: 600;
+            margin-right: 0.2rem;
+        }
+
+        /* skills */
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.7rem;
+            margin: 0.8rem 0 1.2rem 0;
+        }
+
+        .skill {
+            background: #e7f0f8;
+            padding: 0.25rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #12405a;
+            border: 1px solid #d3e2ef;
+        }
+
+        /* social + fun fact row */
+        .bottom-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem 1.2rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px dashed rgba(70, 120, 160, 0.15);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 0.9rem;
+        }
+
+        .social-links a {
+            background: #e7eff7;
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #1d4057;
+            text-decoration: none;
+            transition: 0.15s;
+        }
+
+        .social-links a:hover {
+            background: #1d4057;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .fun-fact {
+            font-size: 0.95rem;
+            color: #1c4057;
+            background: #ecf4fb;
+            padding: 0.3rem 1.2rem 0.3rem 1rem;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .fun-fact i {
+            color: #2a7a8f;
+        }
+
+        /* responsive */
+        @media (max-width: 550px) {
+            .card { padding: 1.5rem; }
+            .top { flex-direction: column; align-items: flex-start; }
+            .avatar { width: 80px; height: 80px; font-size: 2.2rem; }
+            .name-title h1 { font-size: 1.7rem; }
+            .bottom-row { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <!-- avatar + name -->
+    <div class="top">
+        <div class="avatar">BA</div>
+        <div class="name-title">
+            <h1>Bardia Arezou</h1>
+            <span class="role"><i class="fas fa-code" style="margin-right: 6px;"></i>Developer &amp; designer</span>
+        </div>
+    </div>
+
+    <!-- short bio -->
+    <div class="bio">
+        <i class="fas fa-quote-left" style="color: #4a7b9e; margin-right: 6px;"></i>
+        I’m Bardia — I like building things that feel good to use. 
+        Clean code, thoughtful design, and a bit of curiosity.
+    </div>
+
+    <!-- info row: location, email, etc -->
+    <div class="info-grid">
+        <span class="info-item"><i class="fas fa-map-pin"></i> <strong>📍</strong> shiraz</span>
+        <span class="info-item"><i class="fas fa-envelope"></i> <strong>✉</strong> bardia@dev.me</span>
+        <span class="info-item"><i class="fas fa-briefcase"></i> <strong>💼</strong> 1+ years</span>
+        <span class="info-item"><i class="fas fa-heart"></i> <strong>❤</strong> open source</span>
+    </div>
+
+    <!-- skills (simple tags) -->
+    <div class="skills">
+        <span class="skill">React</span>
+        <span class="skill">TypeScript</span>
+        <span class="skill">Node.js</span>
+        <span class="skill">Python</span>
+        <span class="skill">Figma</span>
+        <span class="skill">Tailwind</span>
+    </div>
+
+    <!-- bottom: social + fun fact -->
+    <div class="bottom-row">
+        <div class="social-links">
+            <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" aria-label="Dribbble"><i class="fab fa-dribbble"></i></a>
+        </div>
+        <div class="fun-fact">
+            <i class="fas fa-mug-saucer"></i> 
+            <span>☕ coffee · code · repeat</span>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>s
