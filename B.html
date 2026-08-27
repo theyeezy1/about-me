@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bardia · Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --panel:#0e1526;
+    --panel-2:#111a30;
+    --line:#1d2946;
+    --line-soft:#161f38;
+    --text:#c9d4e6;
+    --text-dim:#5b6b8c;
+    --text-bright:#eef2fb;
+    --blue:#6fa8f5;
+    --blue-dim:#3d5a8a;
+    --amber:#e8a15c;
+    --green:#7ee0b8;
+    --red:#f2777a;
+    --purple:#b39ef3;
+    --radius:10px;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+    --sans:'Inter', system-ui, sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(111,168,245,0.06), transparent 45%),
+      radial-gradient(circle at 85% 20%, rgba(179,158,243,0.05), transparent 40%);
+  }
+  a{color:inherit;}
+  ::selection{background:var(--blue-dim); color:#fff;}
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--blue);
+    outline-offset:2px;
+    border-radius:4px;
+  }
+
+  /* ---------- editor window chrome ---------- */
+  .win{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:0 24px 48px -24px rgba(0,0,0,0.6);
+    overflow:hidden;
+  }
+  .win-bar{
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+    padding:0.7rem 1rem;
+    background:var(--panel-2);
+    border-bottom:1px solid var(--line);
+  }
+  .win-dots{display:flex; gap:6px;}
+  .win-dots span{width:10px; height:10px; border-radius:50%; display:inline-block;}
+  .win-dots span:nth-child(1){background:#f2777a;}
+  .win-dots span:nth-child(2){background:#e8c15c;}
+  .win-dots span:nth-child(3){background:#7ee0b8;}
+  .win-name{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--text-dim);
+    margin-left:0.3rem;
+  }
+  .win-body{padding:1.6rem;}
+
+  /* ---------- header / file tabs ---------- */
+  header{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:1000;
+    background:rgba(10,14,26,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 5%;
+    height:58px;
+  }
+  .logo{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:1.05rem;
+    text-decoration:none;
+    color:var(--text-bright);
+    display:flex; align-items:center; gap:0.4rem;
+  }
+  .logo .dot{color:var(--amber);}
+  nav ul{list-style:none; display:flex; height:100%;}
+  nav a{
+    font-family:var(--mono);
+    font-size:0.82rem;
+    text-decoration:none;
+    color:var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap:0.4rem;
+    padding:0 1rem;
+    height:100%;
+    border-right:1px solid var(--line-soft);
+    transition:color .2s, background .2s;
+  }
+  nav a:hover{color:var(--text-bright); background:var(--line-soft);}
+  nav a.active{color:var(--blue); background:var(--panel-2); box-shadow:inset 0 -2px 0 var(--blue);}
+  nav a .ext{color:var(--text-dim); font-size:0.72rem;}
+  .nav-cta{
+    font-family:var(--mono);
+    font-size:0.8rem;
+    font-weight:600;
+    color:var(--bg) !important;
+    background:var(--amber);
+    border-radius:6px;
+    padding:0.4rem 0.9rem !important;
+    margin-left:0.8rem;
+    border:none !important;
+  }
+  .nav-cta:hover{background:#f0b479; color:var(--bg) !important;}
+  .burger{display:none;}
+
+  /* ---------- sections ---------- */
+  .section{padding:7.5rem 5% 5rem; max-width:1180px; margin:0 auto;}
+  .kicker{
+    font-family:var(--mono);
+    color:var(--blue);
+    font-size:0.85rem;
+    letter-spacing:0.02em;
+    margin-bottom:0.6rem;
+  }
+  .kicker::before{content:'// '; color:var(--text-dim);}
+  .section-title{
+    font-family:var(--mono);
+    font-size:2rem;
+    font-weight:700;
+    color:var(--text-bright);
+    margin-bottom:2.4rem;
+  }
+
+  /* ---------- hero ---------- */
+  #home{padding-top:9rem;}
+  .hero-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:2.5rem; align-items:stretch;}
+  .code-line{display:flex; gap:1rem;}
+  .ln{color:#2c3b5c; user-select:none; text-align:right; min-width:1.4rem; font-family:var(--mono); font-size:0.95rem;}
+  .code-line p{font-family:var(--mono); font-size:1.02rem;}
+  .tok-kw{color:var(--purple);}
+  .tok-str{color:var(--amber);}
+  .tok-fn{color:var(--blue);}
+  .tok-com{color:var(--text-dim); font-style:italic;}
+  .tok-punc{color:#7a89ad;}
+  .hero-name{
+    font-family:var(--mono);
+    font-weight:800;
+    font-size:clamp(2.2rem, 5vw, 3.4rem);
+    color:var(--text-bright);
+    line-height:1.15;
+    margin:1rem 0 0.4rem;
+  }
+  .hero-name .tok-str{font-weight:800;}
+  .hero-role{
+    font-family:var(--mono);
+    color:var(--green);
+    font-size:1.15rem;
+    margin-bottom:1.2rem;
+  }
+  .cursor{
+    display:inline-block; width:9px; height:1.1em; background:var(--blue);
+    margin-left:4px; vertical-align:-2px;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0;}}
+  .hero-desc{color:var(--text-dim); max-width:440px; margin-bottom:1.8rem; font-size:1rem;}
+  .btn-row{display:flex; gap:0.9rem; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--mono);
+    font-size:0.88rem;
+    font-weight:600;
+    padding:0.75rem 1.3rem;
+    border-radius:7px;
+    text-decoration:none;
+    display:inline-flex; align-items:center; gap:0.4rem;
+    transition:transform .15s, box-shadow .15s, background .15s;
+  }
+  .btn-primary{background:var(--blue); color:#081020; box-shadow:0 8px 20px -8px rgba(111,168,245,0.55);}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 24px -8px rgba(111,168,245,0.6);}
+  .btn-ghost{background:transparent; color:var(--text); border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--blue); color:var(--blue);}
+
+  .hero-side .win-body{font-family:var(--mono); font-size:0.85rem; color:var(--text-dim);}
+  .stat-row{display:flex; justify-content:space-between; padding:0.65rem 0; border-bottom:1px dashed var(--line-soft);}
+  .stat-row:last-child{border-bottom:none;}
+  .stat-row b{color:var(--text-bright); font-weight:600;}
+  .stat-row .val{color:var(--green);}
+
+  /* ---------- about ---------- */
+  #about{background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line); max-width:none;}
+  #about .inner{max-width:1180px; margin:0 auto; padding:0 0;}
+  .md-body p{color:var(--text); max-width:640px; margin-bottom:1rem;}
+  .md-body strong{color:var(--text-bright);}
+  .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:2rem;}
+  .fact-list{font-family:var(--mono); font-size:0.85rem; color:var(--text-dim);}
+  .fact-list li{list-style:none; padding:0.5rem 0; display:flex; gap:0.6rem; border-bottom:1px solid var(--line-soft);}
+  .fact-list .k{color:var(--blue); min-width:110px;}
+
+  /* ---------- skills ---------- */
+  .skills-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1.1rem;}
+  .skill-row{
+    font-family:var(--mono);
+    font-size:0.9rem;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:0.9rem 1.1rem;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:8px;
+    transition:border-color .2s, transform .2s;
+  }
+  .skill-row:hover{border-color:var(--blue-dim); transform:translateX(3px);}
+  .skill-row .name{color:var(--text-bright);}
+  .skill-row .lvl{color:var(--text-dim); font-size:0.78rem;}
+  .bar{width:70px; height:5px; background:var(--line-soft); border-radius:4px; overflow:hidden; margin-left:0.8rem;}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--blue),var(--green));}
+
+  /* ---------- projects ---------- */
+  #projects{background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line); max-width:none;}
+  #projects .inner{max-width:1180px; margin:0 auto;}
+  .proj-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1.6rem;}
+  .proj-card{transition:transform .2s, border-color .2s;}
+  .proj-card:hover{transform:translateY(-6px); border-color:var(--blue-dim);}
+  .proj-body p{color:var(--text-dim); font-size:0.9rem; margin:0.6rem 0 1rem;}
+  .proj-title{font-family:var(--mono); color:var(--text-bright); font-weight:700; font-size:1.05rem;}
+  .tags{display:flex; flex-wrap:wrap; gap:0.4rem;}
+  .tags span{
+    font-family:var(--mono);
+    font-size:0.7rem;
+    padding:0.25rem 0.6rem;
+    border-radius:20px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--blue);
+  }
+  .proj-meta{display:flex; justify-content:space-between; align-items:center; margin-top:1rem; font-family:var(--mono); font-size:0.75rem; color:var(--text-dim);}
+  .proj-meta a{color:var(--green); text-decoration:none;}
+  .proj-meta a:hover{text-decoration:underline;}
+
+  /* ---------- contact ---------- */
+  #contact .win-body{font-family:var(--mono); font-size:0.95rem;}
+  #contact .prompt{color:var(--green);}
+  #contact .path{color:var(--blue);}
+  #contact .out{color:var(--text); margin:0.4rem 0 1rem;}
+
+  /* ---------- footer ---------- */
+  footer{
+    text-align:center; padding:2.2rem 5%;
+    border-top:1px solid var(--line);
+    font-family:var(--mono); font-size:0.78rem; color:var(--text-dim);
+  }
+  footer span{color:var(--amber);}
+
+  /* ================= LOGIN PAGE ================= */
+  #login-overlay{
+    position:fixed; inset:0; z-index:2000;
+    background:rgba(6,9,17,0.86);
+    backdrop-filter:blur(6px);
+    display:none;
+    align-items:center; justify-content:center;
+    padding:1.5rem;
+  }
+  #login-overlay.open{display:flex;}
+  .term{
+    width:100%; max-width:560px;
+    background:#0b1120;
+    border:1px solid var(--line);
+    border-radius:12px;
+    box-shadow:0 40px 80px -30px rgba(0,0,0,0.8), 0 0 0 1px rgba(111,168,245,0.05);
+    overflow:hidden;
+    font-family:var(--mono);
+  }
+  .term-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0.7rem 1rem; background:#0e1526; border-bottom:1px solid var(--line);
+  }
+  .term-close{
+    background:none; border:none; color:var(--text-dim); cursor:pointer;
+    font-family:var(--mono); font-size:0.95rem; line-height:1; padding:0.2rem 0.4rem;
+  }
+  .term-close:hover{color:var(--red);}
+  .term-body{
+    padding:1.6rem 1.6rem 1.8rem;
+    min-height:340px;
+    font-size:0.92rem;
+  }
+  .term-line{margin-bottom:0.55rem; color:var(--text);}
+  .term-line .p1{color:var(--green);}
+  .term-line .p2{color:var(--blue);}
+  .term-line .p3{color:var(--text-dim);}
+  .term-out{color:var(--text-dim); margin-bottom:0.9rem;}
+  .term-out.ok{color:var(--green);}
+  .term-out.err{color:var(--red);}
+  .field-row{display:flex; align-items:center; gap:0.5rem; margin-bottom:0.9rem;}
+  .field-row .arrow{color:var(--amber);}
+  .field-row input{
+    flex:1;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--line);
+    color:var(--text-bright);
+    font-family:var(--mono);
+    font-size:0.92rem;
+    padding:0.35rem 0.1rem;
+  }
+  .field-row input:focus{outline:none; border-bottom-color:var(--blue);}
+  .field-row input::placeholder{color:#33405e;}
+  .show-toggle{
+    background:none; border:none; color:var(--text-dim); cursor:pointer; font-family:var(--mono); font-size:0.72rem;
+    text-decoration:underline;
+  }
+  .term-actions{display:flex; gap:0.8rem; margin-top:1.4rem; flex-wrap:wrap;}
+  .run-btn{
+    font-family:var(--mono); font-weight:700; font-size:0.85rem;
+    background:var(--blue); color:#081020; border:none; border-radius:7px;
+    padding:0.65rem 1.2rem; cursor:pointer; display:inline-flex; align-items:center; gap:0.5rem;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .run-btn:hover{transform:translateY(-2px); box-shadow:0 10px 20px -8px rgba(111,168,245,0.55);}
+  .run-btn:disabled{opacity:0.55; cursor:default; transform:none; box-shadow:none;}
+  .link-btn{
+    background:none; border:none; color:var(--text-dim); font-family:var(--mono); font-size:0.78rem;
+    cursor:pointer; text-decoration:underline; padding:0.65rem 0.2rem;
+  }
+  .link-btn:hover{color:var(--blue);}
+  .term-footer{
+    border-top:1px solid var(--line);
+    padding:0.8rem 1.6rem;
+    font-size:0.72rem; color:var(--text-dim);
+    display:flex; justify-content:space-between;
+  }
+  .blink-cursor{display:inline-block; width:7px; height:1em; background:var(--blue); vertical-align:-2px; animation:blink 1s steps(1) infinite;}
+  .success-wrap{text-align:center; padding:1.2rem 0;}
+  .success-check{
+    width:52px; height:52px; border-radius:50%;
+    border:2px solid var(--green); color:var(--green);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 1rem; font-size:1.4rem;
+  }
+  .hidden{display:none !important;}
+
+  /* responsive */
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr;}
+    .about-grid{grid-template-columns:1fr;}
+    nav ul{display:none;}
+    .burger{display:block; background:none; border:1px solid var(--line); color:var(--text); border-radius:6px; padding:0.4rem 0.6rem; font-family:var(--mono); cursor:pointer;}
+    header.menu-open nav ul{
+      display:flex; flex-direction:column; position:absolute; top:58px; left:0; right:0;
+      background:var(--panel); border-bottom:1px solid var(--line);
+    }
+    header.menu-open nav a{height:auto; padding:0.9rem 5%; border-right:none; border-bottom:1px solid var(--line-soft);}
+  }
+</style>
+</head>
+<body>
+
+<header id="siteHeader">
+  <a href="#home" class="logo"><span class="dot">&gt;_</span>bardia<span style="color:var(--text-dim)">.dev</span></a>
+  <button class="burger" id="burgerBtn" aria-label="Toggle menu" aria-expanded="false">menu</button>
+  <nav>
+    <ul>
+      <li><a href="#home" class="active">home<span class="ext">.jsx</span></a></li>
+      <li><a href="#about">about<span class="ext">.md</span></a></li>
+      <li><a href="#skills">skills<span class="ext">.json</span></a></li>
+      <li><a href="#projects">projects<span class="ext">/</span></a></li>
+      <li><a href="#contact">contact<span class="ext">.sh</span></a></li>
+      <li><a href="#" class="nav-cta" id="openLoginNav">login →</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- HOME -->
+<section id="home" class="section">
+  <div class="hero-grid">
+    <div>
+      <div class="code-line"><span class="ln">01</span><p><span class="tok-com">// full-stack developer, based in the terminal</span></p></div>
+      <div class="code-line"><span class="ln">02</span><p><span class="tok-kw">const</span> <span class="tok-fn">developer</span> <span class="tok-punc">=</span> <span class="tok-punc">{</span></p></div>
+      <div class="hero-name">
+        <span class="tok-punc">"</span><span class="tok-str">Bardia</span><span class="tok-punc">"</span><span class="cursor"></span>
+      </div>
+      <div class="hero-role">role: "developer &amp; web designer"</div>
+      <p class="hero-desc">I build clean, fast, and thoughtful web apps — from database schema to the last pixel of the interface. One year in, shipping things I'm proud of every week.</p>
+      <div class="btn-row">
+        <a href="#projects" class="btn btn-primary">→ view_projects()</a>
+        <a href="#contact" class="btn btn-ghost">say_hello()</a>
+      </div>
+    </div>
+
+    <div class="win hero-side">
+      <div class="win-bar">
+        <div class="win-dots"><span></span><span></span><span></span></div>
+        <span class="win-name">status.log</span>
+      </div>
+      <div class="win-body">
+        <div class="stat-row"><span>experience</span><b class="val">1 year, shipping daily</b></div>
+        <div class="stat-row"><span>focus</span><b>React · Node · PostgreSQL</b></div>
+        <div class="stat-row"><span>currently</span><b>open to freelance work</b></div>
+        <div class="stat-row"><span>availability</span><b class="val">● online</b></div>
+        <div class="stat-row"><span>coffee_count</span><b>Infinity</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="section">
+  <div class="inner">
+    <div class="kicker">about.md</div>
+    <h2 class="section-title">why I build things</h2>
+    <div class="about-grid">
+      <div class="md-body">
+        <p>👋 Hi, I'm <strong>Bardia</strong> — a developer who likes clean code almost as much as clean UI. I spend most of my time turning half-formed ideas into working software, and the rest of it reading other people's code to steal their best habits.</p>
+        <p>I care about the details most users never consciously notice: load times, focus states, the feel of a button when you press it. Software should get out of the way and just <strong>work</strong>.</p>
+      </div>
+      <ul class="fact-list">
+        <li><span class="k">based_in</span><span>remote / worldwide</span></li>
+        <li><span class="k">stack</span><span>JS · React · Node · SQL</span></li>
+        <li><span class="k">learning</span><span>system design, Rust</span></li>
+        <li><span class="k">open_to</span><span>freelance &amp; collaborations</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="section">
+  <div class="kicker">skills.json</div>
+  <h2 class="section-title">what I work with</h2>
+  <div class="skills-grid">
+    <div class="skill-row"><span class="name">HTML &amp; CSS</span><span style="display:flex;align-items:center;"><span class="lvl">fluent</span><span class="bar"><i style="width:92%"></i></span></span></div>
+    <div class="skill-row"><span class="name">JavaScript</span><span style="display:flex;align-items:center;"><span class="lvl">fluent</span><span class="bar"><i style="width:88%"></i></span></span></div>
+    <div class="skill-row"><span class="name">React.js</span><span style="display:flex;align-items:center;"><span class="lvl">confident</span><span class="bar"><i style="width:78%"></i></span></span></div>
+    <div class="skill-row"><span class="name">Node.js</span><span style="display:flex;align-items:center;"><span class="lvl">confident</span><span class="bar"><i style="width:74%"></i></span></span></div>
+    <div class="skill-row"><span class="name">MongoDB / SQL</span><span style="display:flex;align-items:center;"><span class="lvl">solid</span><span class="bar"><i style="width:66%"></i></span></span></div>
+    <div class="skill-row"><span class="name">Git</span><span style="display:flex;align-items:center;"><span class="lvl">daily driver</span><span class="bar"><i style="width:85%"></i></span></span></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" class="section">
+  <div class="inner">
+    <div class="kicker">projects/</div>
+    <h2 class="section-title">recent work</h2>
+    <div class="proj-grid">
+
+      <div class="win proj-card">
+        <div class="win-bar"><div class="win-dots"><span></span><span></span><span></span></div><span class="win-name">store.tsx</span></div>
+        <div class="win-body proj-body">
+          <div class="proj-title">Online Store</div>
+          <p>Full-featured e-commerce app with a dynamic cart, saved sessions, and a live payment gateway.</p>
+          <div class="tags"><span>React</span><span>Node.js</span><span>MongoDB</span></div>
+          <div class="proj-meta"><span>2026</span><a href="#">view case study →</a></div>
+        </div>
+      </div>
+
+      <div class="win proj-card">
+        <div class="win-bar"><div class="win-dots"><span></span><span></span><span></span></div><span class="win-name">tasks.js</span></div>
+        <div class="win-body proj-body">
+          <div class="proj-title">Task Management</div>
+          <p>Team-oriented scheduler with live updates, boards, and role-based permissions.</p>
+          <div class="tags"><span>JavaScript</span><span>Express</span><span>PostgreSQL</span></div>
+          <div class="proj-meta"><span>2025</span><a href="#">view case study →</a></div>
+        </div>
+      </div>
+
+      <div class="win proj-card">
+        <div class="win-bar"><div class="win-dots"><span></span><span></span><span></span></div><span class="win-name">blog.py</span></div>
+        <div class="win-body proj-body">
+          <div class="proj-title">Personal Blog</div>
+          <p>Minimalist blog engine with a lightweight admin panel and Markdown-first editing.</p>
+          <div class="tags"><span>HTML/CSS</span><span>Python</span><span>Django</span></div>
+          <div class="proj-meta"><span>2025</span><a href="#">view case study →</a></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="section">
+  <div class="kicker">contact.sh</div>
+  <h2 class="section-title">let's build something</h2>
+  <div class="win" style="max-width:520px;">
+    <div class="win-bar"><div class="win-dots"><span></span><span></span><span></span></div><span class="win-name">contact.sh</span></div>
+    <div class="win-body">
+      <p><span class="prompt">$</span> echo $EMAIL</p>
+      <p class="out">bardia@dev.me</p>
+      <p><span class="prompt">$</span> cat status.txt</p>
+      <p class="out">open to collaborations, freelance work, or just a chat.</p>
+      <a href="mailto:bardia@dev.me" class="btn btn-primary">→ send_message()</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 bardia.dev — built with <span>&lt;3</span> and way too much coffee</p>
+</footer>
+
+<!-- ================= LOGIN OVERLAY ================= -->
+<div id="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="term">
+    <div class="term-bar">
+      <div class="win-dots"><span></span><span></span><span></span></div>
+      <span id="loginTitle" class="win-name">bardia@portfolio: ~</span>
+      <button class="term-close" id="closeLogin" aria-label="Close login">✕</button>
+    </div>
+
+    <div class="term-body">
+      <!-- boot lines -->
+      <div id="bootLines"></div>
+
+      <!-- login form (revealed after boot) -->
+      <form id="loginForm" class="hidden" novalidate>
+        <div class="term-line"><span class="p1">$</span> <span class="p3">login --user</span></div>
+        <div class="field-row">
+          <span class="arrow">&gt;</span>
+          <input id="username" type="text" autocomplete="username" placeholder="username" required aria-label="Username">
+        </div>
+
+        <div class="term-line"><span class="p1">$</span> <span class="p3">login --pass</span></div>
+        <div class="field-row">
+          <span class="arrow">&gt;</span>
+          <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required aria-label="Password">
+          <button type="button" class="show-toggle" id="togglePass">show</button>
+        </div>
+
+        <div id="loginError" class="term-out err hidden">error: invalid credentials. try again.</div>
+
+        <div class="term-actions">
+          <button type="submit" class="run-btn" id="runBtn">▶ ./authenticate.sh</button>
+          <button type="button" class="link-btn" id="forgotBtn">man passwd</button>
+          <button type="button" class="link-btn" id="signupBtn">adduser --new</button>
+        </div>
+      </form>
+
+      <!-- success state -->
+      <div id="successState" class="hidden success-wrap">
+        <div class="success-check">✓</div>
+        <div class="term-out ok" style="margin-bottom:0.3rem;">access granted</div>
+        <div class="term-out" style="margin-bottom:1.2rem;">welcome back, <span id="successName" style="color:var(--text-bright)"></span>.</div>
+        <button type="button" class="btn btn-ghost" id="closeAfterSuccess">exit()</button>
+      </div>
+    </div>
+
+    <div class="term-footer">
+      <span>session: guest</span>
+      <span>node v20 · bardia.dev</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---- mobile nav ----
+  const header = document.getElementById('siteHeader');
+  const burger = document.getElementById('burgerBtn');
+  burger.addEventListener('click', () => {
+    const open = header.classList.toggle('menu-open');
+    burger.setAttribute('aria-expanded', open);
+  });
+  document.querySelectorAll('nav a:not(.nav-cta)').forEach(a=>{
+    a.addEventListener('click', ()=> header.classList.remove('menu-open'));
+  });
+
+  // ---- active nav highlight ----
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a[href^="#"]');
+  const spy = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        navLinks.forEach(l=>l.classList.remove('active'));
+        const link = document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if(link) link.classList.add('active');
+      }
+    });
+  }, {rootMargin:'-40% 0px -55% 0px'});
+  sections.forEach(s=>spy.observe(s));
+
+  // ================= LOGIN TERMINAL =================
+  const overlay = document.getElementById('login-overlay');
+  const bootLines = document.getElementById('bootLines');
+  const loginForm = document.getElementById('loginForm');
+  const successState = document.getElementById('successState');
+  const loginError = document.getElementById('loginError');
+  const runBtn = document.getElementById('runBtn');
+  const usernameInput = document.getElementById('username');
+
+  const bootScript = [
+    { p:'$', t:'whoami' },
+    { o:'guest' },
+    { p:'$', t:'connect --host bardia.dev' },
+    { o:'connection established.' }
+  ];
+
+  let booted = false;
+
+  function openLogin(){
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if(!booted){
+      runBoot();
+    }
+  }
+  function closeLogin(){
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function runBoot(){
+    booted = true;
+    bootLines.innerHTML = '';
+    let i = 0;
+    function next(){
+      if(i >= bootScript.length){
+        loginForm.classList.remove('hidden');
+        usernameInput.focus();
+        return;
+      }
+      const line = bootScript[i];
+      const div = document.createElement('div');
+      div.className = line.o ? 'term-out' : 'term-line';
+      div.innerHTML = line.o ? line.o : `<span class="p1">${line.p}</span> <span class="p3">${line.t}</span>`;
+      bootLines.appendChild(div);
+      i++;
+      setTimeout(next, line.o ? 260 : 380);
+    }
+    next();
+  }
+
+  document.getElementById('openLoginNav').addEventListener('click', (e)=>{
+    e.preventDefault();
+    openLogin();
+  });
+  document.getElementById('closeLogin').addEventListener('click', closeLogin);
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeLogin(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && overlay.classList.contains('open')) closeLogin(); });
+
+  document.getElementById('togglePass').addEventListener('click', function(){
+    const pw = document.getElementById('password');
+    const isPw = pw.type === 'password';
+    pw.type = isPw ? 'text' : 'password';
+    this.textContent = isPw ? 'hide' : 'show';
+  });
+
+  document.getElementById('forgotBtn').addEventListener('click', ()=>{
+    loginError.textContent = 'no manual entry for passwd — email bardia@dev.me to reset access.';
+    loginError.classList.remove('hidden');
+  });
+  document.getElementById('signupBtn').addEventListener('click', ()=>{
+    loginError.textContent = 'registration is invite-only right now — say hello via contact.sh.';
+    loginError.classList.remove('hidden');
+  });
+
+  document.getElementById('closeAfterSuccess').addEventListener('click', closeLogin);
+
+  loginForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    loginError.classList.add('hidden');
+    const user = usernameInput.value.trim();
+    const pass = document.getElementById('password').value;
+
+    if(!user || !pass){
+      loginError.textContent = 'error: username and password are required.';
+      loginError.classList.remove('hidden');
+      return;
+    }
+
+    runBtn.disabled = true;
+    runBtn.textContent = 'running…';
+
+    setTimeout(()=>{
+      // demo-only: this page has no real backend/auth
+      runBtn.disabled = false;
+      runBtn.textContent = '▶ ./authenticate.sh';
+      loginForm.classList.add('hidden');
+      document.getElementById('successName').textContent = user;
+      successState.classList.remove('hidden');
+    }, 700);
+  });
+</script>
+</body>
+</html>
